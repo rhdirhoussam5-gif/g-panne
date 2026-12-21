@@ -1,3 +1,8 @@
 package jdbcfirstclass.gpanne.model;
 
-public enum Role { ADMIN, UTILISATEUR }
+/**
+ * ADMIN      : gere les utilisateurs, les equipements et tout le reste.
+ * TECHNICIEN : prend en charge une panne et change son statut.
+ * EMPLOYE    : declare une panne sur un equipement.
+ */
+public enum Role { ADMIN, TECHNICIEN, EMPLOYE }

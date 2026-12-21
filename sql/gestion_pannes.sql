@@ -17,24 +17,18 @@ IF OBJECT_ID('dbo.Technicien', 'U') IS NOT NULL DROP TABLE dbo.Technicien;
 IF OBJECT_ID('dbo.Utilisateur', 'U') IS NOT NULL DROP TABLE dbo.Utilisateur;
 GO
 
+-- Tout le monde se connecte avec email + mot de passe. Le role decide de ce qu'on peut faire :
+--   ADMIN : gere les utilisateurs, les equipements et tout le reste
+--   TECHNICIEN : prend une panne et change son statut
+--   EMPLOYE : declare une panne
 CREATE TABLE Utilisateur (
     id           INT IDENTITY(1,1) PRIMARY KEY,
     nom          NVARCHAR(50)  NOT NULL,
     prenom       NVARCHAR(50)  NOT NULL,
     email        NVARCHAR(100) NOT NULL UNIQUE,
     mot_de_passe NVARCHAR(255) NOT NULL,
-    role         NVARCHAR(20)  NOT NULL DEFAULT 'UTILISATEUR'
-                 CHECK (role IN ('ADMIN', 'UTILISATEUR'))
-);
-
-CREATE TABLE Technicien (
-    id         INT IDENTITY(1,1) PRIMARY KEY,
-    nom        NVARCHAR(50)  NOT NULL,
-    prenom     NVARCHAR(50)  NOT NULL,
-    telephone  NVARCHAR(20)  NULL,
-    email      NVARCHAR(100) NULL,
-    specialite NVARCHAR(100) NULL,
-    disponible BIT NOT NULL DEFAULT 1
+    role         NVARCHAR(20)  NOT NULL DEFAULT 'EMPLOYE'
+                 CHECK (role IN ('ADMIN', 'TECHNICIEN', 'EMPLOYE'))
 );
 
 CREATE TABLE Equipement (
@@ -58,26 +52,24 @@ CREATE TABLE Panne (
     statut           NVARCHAR(20) NOT NULL DEFAULT 'DECLAREE'
                      CHECK (statut IN ('DECLAREE', 'EN_COURS', 'RESOLUE', 'ANNULEE')),
     id_equipement    INT NOT NULL REFERENCES Equipement(id),
-    id_technicien    INT NULL REFERENCES Technicien(id),
-    id_utilisateur   INT NULL REFERENCES Utilisateur(id)
+    id_employe       INT NOT NULL REFERENCES Utilisateur(id),  -- qui a declare
+    id_technicien    INT NULL REFERENCES Utilisateur(id)       -- qui la traite (null au debut)
 );
 GO
 
 -- ---------- Donnees de test ----------
 INSERT INTO Utilisateur (nom, prenom, email, mot_de_passe, role) VALUES
  ('Admin', 'Principal', 'admin@gpanne.local', 'admin123', 'ADMIN'),
- ('Alaoui', 'Sara', 'sara@gpanne.local', 'user123', 'UTILISATEUR');
-
-INSERT INTO Technicien (nom, prenom, telephone, email, specialite) VALUES
- ('Bennani', 'Youssef', '0600000001', 'youssef@gpanne.local', 'Informatique'),
- ('Idrissi', 'Karim', '0600000002', 'karim@gpanne.local', 'Electricite');
+ ('Bennani', 'Youssef', 'tech@gpanne.local', 'tech123', 'TECHNICIEN'),
+ ('Alaoui', 'Sara', 'employe@gpanne.local', 'employe123', 'EMPLOYE');
 
 INSERT INTO Equipement (reference, nom, type, localisation, date_acquisition) VALUES
  ('PC-001', 'PC Bureau Dell', 'Ordinateur', 'Salle 101', '2024-09-01'),
  ('IMP-001', 'Imprimante HP', 'Imprimante', 'Secretariat', '2023-02-15');
 
-INSERT INTO Panne (description, priorite, statut, id_equipement, id_technicien, id_utilisateur) VALUES
- ('L''ordinateur ne demarre plus', 'HAUTE', 'EN_COURS', 1, 1, 2);
+INSERT INTO Panne (description, priorite, statut, id_equipement, id_employe, id_technicien) VALUES
+ ('L''ordinateur ne demarre plus', 'HAUTE', 'EN_COURS', 1, 3, 2),
+ ('Bourrage papier frequent', 'BASSE', 'DECLAREE', 2, 3, NULL);
 GO
 
 -- ---------- Login SQL utilise par l'application Java ----------

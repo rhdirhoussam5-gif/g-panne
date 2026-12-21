@@ -6,7 +6,7 @@ public class Utilisateur {
     private String prenom;
     private String email;
     private String motDePasse;
-    private Role role = Role.UTILISATEUR;
+    private Role role = Role.EMPLOYE;
 
     public Utilisateur() {}
 

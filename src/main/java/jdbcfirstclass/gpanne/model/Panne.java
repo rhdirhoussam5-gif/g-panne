@@ -9,17 +9,17 @@ public class Panne {
     private LocalDate dateResolution;
     private Priorite priorite = Priorite.MOYENNE;
     private StatutPanne statut = StatutPanne.DECLAREE;
-    private Equipement equipement;     // obligatoire
-    private Technicien technicien;     // peut etre null (pas encore affectee)
-    private Utilisateur utilisateur;   // celui qui a declare la panne
+    private Equipement equipement;   // obligatoire
+    private Utilisateur employe;     // l'employe qui a declare la panne
+    private Utilisateur technicien;  // null tant qu'aucun technicien n'a pris la panne
 
     public Panne() {}
 
-    public Panne(String description, Priorite priorite, Equipement equipement, Utilisateur utilisateur) {
+    public Panne(String description, Priorite priorite, Equipement equipement, Utilisateur employe) {
         this.description = description;
         this.priorite = priorite;
         this.equipement = equipement;
-        this.utilisateur = utilisateur;
+        this.employe = employe;
     }
 
     public int getId() { return id; }
@@ -36,10 +36,10 @@ public class Panne {
     public void setStatut(StatutPanne statut) { this.statut = statut; }
     public Equipement getEquipement() { return equipement; }
     public void setEquipement(Equipement equipement) { this.equipement = equipement; }
-    public Technicien getTechnicien() { return technicien; }
-    public void setTechnicien(Technicien technicien) { this.technicien = technicien; }
-    public Utilisateur getUtilisateur() { return utilisateur; }
-    public void setUtilisateur(Utilisateur utilisateur) { this.utilisateur = utilisateur; }
+    public Utilisateur getEmploye() { return employe; }
+    public void setEmploye(Utilisateur employe) { this.employe = employe; }
+    public Utilisateur getTechnicien() { return technicien; }
+    public void setTechnicien(Utilisateur technicien) { this.technicien = technicien; }
 
     @Override
     public String toString() {

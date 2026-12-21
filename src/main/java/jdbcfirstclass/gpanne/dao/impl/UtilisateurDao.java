@@ -59,6 +59,17 @@ public class UtilisateurDao implements IDao<Utilisateur> {
         return liste;
     }
 
+    /** Ex. listerParRole(Role.TECHNICIEN) pour la liste des techniciens. */
+    public List<Utilisateur> listerParRole(Role role) {
+        List<Utilisateur> liste = new ArrayList<>();
+        try (PreparedStatement ps = DBConnection.getConnection().prepareStatement(
+                "SELECT * FROM Utilisateur WHERE role=? ORDER BY nom, prenom")) {
+            ps.setString(1, role.name());
+            try (ResultSet rs = ps.executeQuery()) { while (rs.next()) liste.add(map(rs)); }
+        } catch (SQLException e) { throw new DaoException("Liste par role impossible", e); }
+        return liste;
+    }
+
     /** Utile pour l'ecran de connexion : retourne l'utilisateur si email + mot de passe sont corrects. */
     public Utilisateur authentifier(String email, String motDePasse) {
         String sql = "SELECT * FROM Utilisateur WHERE email=? AND mot_de_passe=?";

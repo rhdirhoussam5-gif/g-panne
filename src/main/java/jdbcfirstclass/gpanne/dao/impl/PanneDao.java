@@ -11,21 +11,21 @@ import java.util.List;
 
 public class PanneDao implements IDao<Panne> {
 
-    /** Une seule requete avec jointures : chaque Panne revient avec son equipement, technicien et declarant. */
+    /** Une seule requete : chaque Panne revient avec son equipement, son employe et son technicien. */
     private static final String SELECT =
             "SELECT p.id, p.description, p.date_declaration, p.date_resolution, p.priorite, p.statut, " +
             "       e.id AS e_id, e.reference, e.nom AS e_nom, e.type, e.localisation, e.date_acquisition, e.etat, " +
-            "       t.id AS t_id, t.nom AS t_nom, t.prenom AS t_prenom, t.telephone, t.email AS t_email, t.specialite, t.disponible, " +
-            "       u.id AS u_id, u.nom AS u_nom, u.prenom AS u_prenom, u.email AS u_email, u.role " +
+            "       emp.id AS emp_id, emp.nom AS emp_nom, emp.prenom AS emp_prenom, emp.email AS emp_email, emp.role AS emp_role, " +
+            "       tec.id AS tec_id, tec.nom AS tec_nom, tec.prenom AS tec_prenom, tec.email AS tec_email, tec.role AS tec_role " +
             "FROM Panne p " +
             "JOIN Equipement e ON e.id = p.id_equipement " +
-            "LEFT JOIN Technicien t ON t.id = p.id_technicien " +
-            "LEFT JOIN Utilisateur u ON u.id = p.id_utilisateur ";
+            "JOIN Utilisateur emp ON emp.id = p.id_employe " +
+            "LEFT JOIN Utilisateur tec ON tec.id = p.id_technicien ";
 
     @Override
     public Panne ajouter(Panne p) {
         String sql = "INSERT INTO Panne(description, date_declaration, date_resolution, priorite, statut, " +
-                     "id_equipement, id_technicien, id_utilisateur) VALUES (?,?,?,?,?,?,?,?)";
+                     "id_equipement, id_employe, id_technicien) VALUES (?,?,?,?,?,?,?,?)";
         try (PreparedStatement ps = DBConnection.getConnection().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             remplir(ps, p);
             ps.executeUpdate();
@@ -37,7 +37,7 @@ public class PanneDao implements IDao<Panne> {
     @Override
     public boolean modifier(Panne p) {
         String sql = "UPDATE Panne SET description=?, date_declaration=?, date_resolution=?, priorite=?, statut=?, " +
-                     "id_equipement=?, id_technicien=?, id_utilisateur=? WHERE id=?";
+                     "id_equipement=?, id_employe=?, id_technicien=? WHERE id=?";
         try (PreparedStatement ps = DBConnection.getConnection().prepareStatement(sql)) {
             remplir(ps, p);
             ps.setInt(9, p.getId());
@@ -68,10 +68,17 @@ public class PanneDao implements IDao<Panne> {
         return lister(SELECT + "WHERE p.statut = ? ORDER BY p.date_declaration DESC", statut.name());
     }
 
+    /** Historique d'un equipement. */
     public List<Panne> listerParEquipement(int idEquipement) {
         return lister(SELECT + "WHERE p.id_equipement = ? ORDER BY p.date_declaration DESC", idEquipement);
     }
 
+    /** Pannes declarees par un employe ("mes declarations"). */
+    public List<Panne> listerParEmploye(int idEmploye) {
+        return lister(SELECT + "WHERE p.id_employe = ? ORDER BY p.date_declaration DESC", idEmploye);
+    }
+
+    /** Pannes prises en charge par un technicien ("mes pannes"). */
     public List<Panne> listerParTechnicien(int idTechnicien) {
         return lister(SELECT + "WHERE p.id_technicien = ? ORDER BY p.date_declaration DESC", idTechnicien);
     }
@@ -94,8 +101,8 @@ public class PanneDao implements IDao<Panne> {
         ps.setString(4, p.getPriorite().name());
         ps.setString(5, p.getStatut().name());
         ps.setInt(6, p.getEquipement().getId());
-        if (p.getTechnicien() != null) ps.setInt(7, p.getTechnicien().getId()); else ps.setNull(7, Types.INTEGER);
-        if (p.getUtilisateur() != null) ps.setInt(8, p.getUtilisateur().getId()); else ps.setNull(8, Types.INTEGER);
+        ps.setInt(7, p.getEmploye().getId());
+        if (p.getTechnicien() != null) ps.setInt(8, p.getTechnicien().getId()); else ps.setNull(8, Types.INTEGER);
     }
 
     private Panne map(ResultSet rs) throws SQLException {
@@ -119,29 +126,20 @@ public class PanneDao implements IDao<Panne> {
         e.setEtat(EtatEquipement.valueOf(rs.getString("etat")));
         p.setEquipement(e);
 
-        int idTech = rs.getInt("t_id");
-        if (!rs.wasNull()) {
-            Technicien t = new Technicien();
-            t.setId(idTech);
-            t.setNom(rs.getString("t_nom"));
-            t.setPrenom(rs.getString("t_prenom"));
-            t.setTelephone(rs.getString("telephone"));
-            t.setEmail(rs.getString("t_email"));
-            t.setSpecialite(rs.getString("specialite"));
-            t.setDisponible(rs.getBoolean("disponible"));
-            p.setTechnicien(t);
-        }
-
-        int idUser = rs.getInt("u_id");
-        if (!rs.wasNull()) {
-            Utilisateur u = new Utilisateur();
-            u.setId(idUser);
-            u.setNom(rs.getString("u_nom"));
-            u.setPrenom(rs.getString("u_prenom"));
-            u.setEmail(rs.getString("u_email"));
-            u.setRole(Role.valueOf(rs.getString("role")));
-            p.setUtilisateur(u);
-        }
+        p.setEmploye(utilisateur(rs, "emp_"));
+        rs.getInt("tec_id");
+        if (!rs.wasNull()) p.setTechnicien(utilisateur(rs, "tec_"));
         return p;
+    }
+
+    /** Lit un utilisateur joint (sans son mot de passe). */
+    private Utilisateur utilisateur(ResultSet rs, String prefixe) throws SQLException {
+        Utilisateur u = new Utilisateur();
+        u.setId(rs.getInt(prefixe + "id"));
+        u.setNom(rs.getString(prefixe + "nom"));
+        u.setPrenom(rs.getString(prefixe + "prenom"));
+        u.setEmail(rs.getString(prefixe + "email"));
+        u.setRole(Role.valueOf(rs.getString(prefixe + "role")));
+        return u;
     }
 }
