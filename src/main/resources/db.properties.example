@@ -1,0 +1,5 @@
+# Copier ce fichier en db.properties (meme dossier) et mettre le vrai mot de passe.
+# db.properties n'est pas envoye sur GitHub (.gitignore).
+db.url=jdbc:sqlserver://localhost:1433;databaseName=GestionPannes;encrypt=false
+db.user=gpanne_user
+db.password=CHANGER_MOT_DE_PASSE
