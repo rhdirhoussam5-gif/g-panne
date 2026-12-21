@@ -1,6 +1,6 @@
 ﻿-- =============================================================
---  Base de donnees : GestionPannes  (SQL Server Express)
---  A executer dans SSMS connecte a localhost\SQLEXPRESS
+--  Base de donnees : GestionPannes  (SQL Server LocalDB ou Express)
+--  A executer dans SSMS connecte a (localdb)\MSSQLLocalDB
 -- =============================================================
 
 IF DB_ID('GestionPannes') IS NULL

@@ -9,20 +9,24 @@ import java.util.Properties;
 
 /**
  * Fournit une connexion unique (Singleton) a la base SQL Server.
- * Les parametres (URL, utilisateur, mot de passe) sont dans src/main/resources/db.properties.
+ * Les parametres sont dans src/main/resources/db.properties.
+ *
+ *  - Si db.localdb.instance est rempli (ex. MSSQLLocalDB), on passe par LocalDbPont,
+ *    car le driver JDBC ne peut pas se connecter directement a LocalDB.
+ *  - Sinon on utilise db.url (ex. SQL Server Express en TCP).
  */
 public final class DBConnection {
 
     private static Connection connection;
     private static Properties props;
+    private static String url;
 
     private DBConnection() {}
 
     public static synchronized Connection getConnection() throws SQLException {
         if (connection == null || connection.isClosed()) {
             Properties p = props();
-            connection = DriverManager.getConnection(
-                    p.getProperty("db.url"), p.getProperty("db.user"), p.getProperty("db.password"));
+            connection = DriverManager.getConnection(url(p), p.getProperty("db.user"), p.getProperty("db.password"));
         }
         return connection;
     }
@@ -32,6 +36,24 @@ public final class DBConnection {
             try { connection.close(); } catch (SQLException ignored) { }
             connection = null;
         }
+    }
+
+    private static String url(Properties p) throws SQLException {
+        if (url == null) {
+            String instance = p.getProperty("db.localdb.instance", "").trim();
+            if (instance.isEmpty()) {
+                url = p.getProperty("db.url");
+            } else {
+                try {
+                    int port = LocalDbPont.demarrer(instance);
+                    url = "jdbc:sqlserver://127.0.0.1:" + port
+                            + ";databaseName=" + p.getProperty("db.name", "GestionPannes") + ";encrypt=false";
+                } catch (IOException e) {
+                    throw new SQLException("Impossible de joindre LocalDB (" + instance + ")", e);
+                }
+            }
+        }
+        return url;
     }
 
     private static Properties props() throws SQLException {

@@ -1,5 +1,11 @@
 # Copier ce fichier en db.properties (meme dossier) et mettre le vrai mot de passe.
-# db.properties n'est pas envoye sur GitHub (.gitignore).
-db.url=jdbc:sqlserver://localhost:1433;databaseName=GestionPannes;encrypt=false
+# db.properties n est pas envoye sur GitHub (.gitignore).
+# ===== Connexion a la base SQL Server =====
+# LocalDB (celle de SSMS : (localdb)\MSSQLLocalDB). Laisser vide pour utiliser db.url.
+db.localdb.instance=MSSQLLocalDB
+db.name=GestionPannes
 db.user=gpanne_user
 db.password=CHANGER_MOT_DE_PASSE
+
+# Utilise seulement si db.localdb.instance est vide (ex. SQL Server Express) :
+db.url=jdbc:sqlserver://localhost:1433;databaseName=GestionPannes;encrypt=false
