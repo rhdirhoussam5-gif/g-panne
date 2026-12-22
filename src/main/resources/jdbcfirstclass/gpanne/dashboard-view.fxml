@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="10.0" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="jdbcfirstclass.gpanne.controller.DashboardController">
+    <padding>
+        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
+    </padding>
+
+    <Label text="Tableau de bord" style="-fx-font-size: 18"/>
+    <HBox spacing="20.0">
+        <VBox alignment="CENTER" prefWidth="150.0" prefHeight="100.0" style="-fx-background-color: #f8b4b4">
+            <Label text="Déclarées"/>
+            <Label fx:id="labelDeclarees" style="-fx-font-size: 30"/>
+        </VBox>
+        <VBox alignment="CENTER" prefWidth="150.0" prefHeight="100.0" style="-fx-background-color: #fcd9a0">
+            <Label text="En cours"/>
+            <Label fx:id="labelEnCours" style="-fx-font-size: 30"/>
+        </VBox>
+        <VBox alignment="CENTER" prefWidth="150.0" prefHeight="100.0" style="-fx-background-color: #b7e4c0">
+            <Label text="Résolues"/>
+            <Label fx:id="labelResolues" style="-fx-font-size: 30"/>
+        </VBox>
+        <VBox alignment="CENTER" prefWidth="150.0" prefHeight="100.0" style="-fx-background-color: #dddddd">
+            <Label text="Annulées"/>
+            <Label fx:id="labelAnnulees" style="-fx-font-size: 30"/>
+        </VBox>
+    </HBox>
+</VBox>

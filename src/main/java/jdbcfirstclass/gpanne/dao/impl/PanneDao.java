@@ -83,6 +83,24 @@ public class PanneDao implements IDao<Panne> {
         return lister(SELECT + "WHERE p.id_technicien = ? ORDER BY p.date_declaration DESC", idTechnicien);
     }
 
+    /** Met l'etat de l'equipement a jour selon ses pannes. HORS_SERVICE est choisi a la main, on n'y touche pas. */
+    public void mettreAJourEquipement(int idEquipement) {
+        EquipementDao equipementDao = new EquipementDao();
+        if (equipementDao.trouverParId(idEquipement).getEtat() == EtatEquipement.HORS_SERVICE) {
+            return;
+        }
+
+        EtatEquipement etat = EtatEquipement.EN_SERVICE;
+        for (Panne p : listerParEquipement(idEquipement)) {
+            if (p.getStatut() == StatutPanne.EN_COURS) {
+                etat = EtatEquipement.EN_REPARATION;
+            } else if (p.getStatut() == StatutPanne.DECLAREE && etat == EtatEquipement.EN_SERVICE) {
+                etat = EtatEquipement.EN_PANNE;
+            }
+        }
+        equipementDao.changerEtat(idEquipement, etat);
+    }
+
     private List<Panne> lister(String sql, Object... params) {
         List<Panne> liste = new ArrayList<>();
         try (PreparedStatement ps = DBConnection.getConnection().prepareStatement(sql)) {

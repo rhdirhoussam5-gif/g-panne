@@ -41,6 +41,26 @@ public class Panne {
     public Utilisateur getTechnicien() { return technicien; }
     public void setTechnicien(Utilisateur technicien) { this.technicien = technicien; }
 
+    /** Un technicien prend la panne. */
+    public void prendre(Utilisateur technicien) {
+        this.technicien = technicien;
+        this.statut = StatutPanne.EN_COURS;
+    }
+
+    public void resoudre() {
+        this.statut = StatutPanne.RESOLUE;
+        this.dateResolution = LocalDate.now();
+    }
+
+    public void annuler() {
+        this.statut = StatutPanne.ANNULEE;
+    }
+
+    /** Une panne resolue ou annulee ne peut plus etre modifiee. */
+    public boolean estTerminee() {
+        return statut == StatutPanne.RESOLUE || statut == StatutPanne.ANNULEE;
+    }
+
     @Override
     public String toString() {
         return "#" + id + " " + description + " [" + statut + ", " + priorite + "]"

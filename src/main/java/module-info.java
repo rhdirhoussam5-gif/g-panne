@@ -5,6 +5,7 @@ module jdbcfirstclass.gpanne {
     requires com.microsoft.sqlserver.jdbc;   // driver JDBC SQL Server
 
     opens jdbcfirstclass.gpanne to javafx.fxml;
+    opens jdbcfirstclass.gpanne.controller to javafx.fxml;
     exports jdbcfirstclass.gpanne;
     exports jdbcfirstclass.gpanne.model;
     exports jdbcfirstclass.gpanne.dao;

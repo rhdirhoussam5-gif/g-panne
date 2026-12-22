@@ -63,9 +63,9 @@ INSERT INTO Utilisateur (nom, prenom, email, mot_de_passe, role) VALUES
  ('Bennani', 'Youssef', 'tech@gpanne.local', 'tech123', 'TECHNICIEN'),
  ('Alaoui', 'Sara', 'employe@gpanne.local', 'employe123', 'EMPLOYE');
 
-INSERT INTO Equipement (reference, nom, type, localisation, date_acquisition) VALUES
- ('PC-001', 'PC Bureau Dell', 'Ordinateur', 'Salle 101', '2024-09-01'),
- ('IMP-001', 'Imprimante HP', 'Imprimante', 'Secretariat', '2023-02-15');
+INSERT INTO Equipement (reference, nom, type, localisation, date_acquisition, etat) VALUES
+ ('PC-001', 'PC Bureau Dell', 'PC', 'Salle 101', '2024-09-01', 'EN_REPARATION'),
+ ('IMP-001', 'Imprimante HP', 'Imprimante', 'Secretariat', '2023-02-15', 'EN_PANNE');
 
 INSERT INTO Panne (description, priorite, statut, id_equipement, id_employe, id_technicien) VALUES
  ('L''ordinateur ne demarre plus', 'HAUTE', 'EN_COURS', 1, 3, 2),

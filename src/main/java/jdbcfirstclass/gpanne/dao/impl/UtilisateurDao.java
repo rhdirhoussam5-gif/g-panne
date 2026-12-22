@@ -72,7 +72,7 @@ public class UtilisateurDao implements IDao<Utilisateur> {
 
     /** Utile pour l'ecran de connexion : retourne l'utilisateur si email + mot de passe sont corrects. */
     public Utilisateur authentifier(String email, String motDePasse) {
-        String sql = "SELECT * FROM Utilisateur WHERE email=? AND mot_de_passe=?";
+        String sql = "SELECT * FROM Utilisateur WHERE email=? AND mot_de_passe=? COLLATE Latin1_General_CS_AS";
         try (PreparedStatement ps = DBConnection.getConnection().prepareStatement(sql)) {
             ps.setString(1, email);
             ps.setString(2, motDePasse);

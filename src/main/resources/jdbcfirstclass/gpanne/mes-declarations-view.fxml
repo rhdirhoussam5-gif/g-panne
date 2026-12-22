@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.cell.PropertyValueFactory?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="10.0" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="jdbcfirstclass.gpanne.controller.MesDeclarationsController">
+    <padding>
+        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
+    </padding>
+
+    <Label text="Mes déclarations" style="-fx-font-size: 18"/>
+    <TableView fx:id="table" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn text="Équipement" prefWidth="170">
+                <cellValueFactory><PropertyValueFactory property="equipement"/></cellValueFactory>
+            </TableColumn>
+            <TableColumn text="Description" prefWidth="190">
+                <cellValueFactory><PropertyValueFactory property="description"/></cellValueFactory>
+            </TableColumn>
+            <TableColumn fx:id="colonnePriorite" text="Priorité" prefWidth="85">
+                <cellValueFactory><PropertyValueFactory property="priorite"/></cellValueFactory>
+            </TableColumn>
+            <TableColumn fx:id="colonneStatut" text="Statut" prefWidth="85">
+                <cellValueFactory><PropertyValueFactory property="statut"/></cellValueFactory>
+            </TableColumn>
+            <TableColumn text="Déclarée le" prefWidth="90">
+                <cellValueFactory><PropertyValueFactory property="dateDeclaration"/></cellValueFactory>
+            </TableColumn>
+            <TableColumn text="Résolue le" prefWidth="90">
+                <cellValueFactory><PropertyValueFactory property="dateResolution"/></cellValueFactory>
+            </TableColumn>
+            <TableColumn text="Technicien" prefWidth="205">
+                <cellValueFactory><PropertyValueFactory property="technicien"/></cellValueFactory>
+            </TableColumn>
+        </columns>
+    </TableView>
+</VBox>
